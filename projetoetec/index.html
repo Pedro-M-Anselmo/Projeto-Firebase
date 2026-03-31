@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <title>ProjetoFirebase</title>
+</head>
+<body>
+
+  <h2>Cadastro</h2>
+  <input id="nome" placeholder="Nome">
+  <input id="email" placeholder="Email">
+  <input id="idade" placeholder="Idade">
+  <button onclick="criarUsuario()">Salvar</button>
+
+  <h2>Usuários</h2>
+  <ul id="lista"></ul>
+
+  <script type="module">
+    // IMPORTS DO FIREBASE
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // CONFIG FIREBASE (PEGAR NO CONSOLE)
+    const firebaseConfig = {
+  apiKey: "AIzaSyARfz1TfDWFTZaQNsXFEB9T06ibnaAY9no",
+  authDomain: "meuprojeto-fcd08.firebaseapp.com",
+  projectId: "meuprojeto-fcd08",
+  storageBucket: "meuprojeto-fcd08.firebasestorage.app",
+  messagingSenderId: "826058340415",
+  appId: "1:826058340415:web:a0f1a457c0b734ee65a08a"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // CREATE
+    window.criarUsuario = async () => {
+      const nome = document.getElementById("nome").value;
+      const email = document.getElementById("email").value;
+      const idade = Number(document.getElementById("idade").value);
+
+      await addDoc(collection(db, "usuarios"), {
+        nome,
+        email,
+        idade
+      });
+
+      alert("Salvo!");
+      listarUsuarios();
+    };
+
+    // READ
+    async function listarUsuarios() {
+      const lista = document.getElementById("lista");
+      lista.innerHTML = "";
+
+      const querySnapshot = await getDocs(collection(db, "usuarios"));
+
+      querySnapshot.forEach((docItem) => {
+        const data = docItem.data();
+
+        lista.innerHTML += `
+          <li>
+            ${data.nome} - ${data.email} - ${data.idade}
+            <button onclick="deletar('${docItem.id}')">Excluir</button>
+            <button onclick="editar('${docItem.id}')">Editar</button>
+          </li>
+        `;
+      });
+    }
+
+    // DELETE
+    window.deletar = async (id) => {
+      await deleteDoc(doc(db, "usuarios", id));
+      listarUsuarios();
+    };
+
+    // UPDATE
+    window.editar = async (id) => {
+      const novoNome = prompt("Novo nome:");
+      if (!novoNome) return;
+
+      await updateDoc(doc(db, "usuarios", id), {
+        nome: novoNome
+      });
+
+      listarUsuarios();
+    };
+
+    listarUsuarios();
+
+  </script>
+
+</body>
+</html>
